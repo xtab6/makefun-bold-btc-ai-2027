@@ -30,6 +30,13 @@ def main() -> int:
     with open(target, "w", encoding="utf-8", newline="") as f:
         f.write(ENTRY)
     os.chmod(target, 0o644)
+    # Round-trip check: the written line must be exactly the entry —
+    # single line, 1-180 chars, no trailing newline smuggled in.
+    with open(target, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY or "\n" in written or not 1 <= len(written) <= 180:
+        os.unlink(target)
+        return 1
     return 0
 
 
